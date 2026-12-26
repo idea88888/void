@@ -134,13 +134,16 @@ class CombatMovement(
     fun inAttackRange(): Boolean {
         val attackRange = attackRange()
         val melee = attackRange == 1 && character["weapon", Item.EMPTY].def["weapon_type", ""] != "salamander"
-        if (melee && character.tile.distanceTo(target.tile) <= 1) {
+        if (!arrived(if (melee) -1 else attackRange)) {
+            return false
+        }
+        if (melee) {
             val validator = get<LineValidator>()
             if (!validator.hasLineOfSight(character, target)) {
                 return false
             }
         }
-        return arrived(if (melee) -1 else attackRange)
+        return true
     }
 
     private fun attackRange(): Int {
