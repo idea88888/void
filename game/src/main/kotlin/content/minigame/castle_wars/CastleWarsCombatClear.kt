@@ -2,30 +2,38 @@ package content.minigame.castle_wars
 
 import content.entity.combat.attackers
 import world.gregs.voidps.engine.Script
+import world.gregs.voidps.engine.data.definition.Areas
 import world.gregs.voidps.engine.entity.character.mode.EmptyMode
 import world.gregs.voidps.engine.entity.character.mode.combat.CombatMovement
+import world.gregs.voidps.engine.entity.character.player.Player
+import world.gregs.voidps.engine.get
 
 class CastleWarsCombatClear : Script {
     init {
         moved { from ->
-            if (from.level != tile.level) {
-                clearAttackers()
+            if (from.level != tile.level && inCastleWars()) {
+                clearCombat()
             }
         }
 
         entered("castle_wars_basement") {
-            clearAttackers()
+            clearCombat()
         }
 
         exited("castle_wars_basement") {
-            clearAttackers()
+            clearCombat()
         }
     }
 
-    private fun world.gregs.voidps.engine.entity.character.player.Player.clearAttackers() {
+    private fun Player.inCastleWars() = tile in get<Areas>()["castle_wars"] || tile in get<Areas>()["castle_wars_basement"]
+
+    private fun Player.clearCombat() {
+        if (mode is CombatMovement) {
+            mode = EmptyMode
+        }
         for (attacker in attackers.toList()) {
-            val mode = attacker.mode
-            if (mode is CombatMovement && mode.target == this) {
+            val attackerMode = attacker.mode
+            if (attackerMode is CombatMovement && attackerMode.target == this) {
                 attacker.mode = EmptyMode
             }
         }
